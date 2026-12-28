@@ -36,6 +36,11 @@ h1.zah{ font-size:1.35rem; margin:0; line-height:1.25 }
 .spysok > li:first-child{ border-block-start:0 }
 .spysok .data{ font-weight:650; font-variant-numeric:tabular-nums; min-inline-size:3.2rem }
 .spysok .nazva{ min-inline-size:0; overflow-wrap:anywhere }
+/* Назви-посилання у списках: чіткий афорданс (тихе підкреслення), без петроль-акценту на кожному; акцент — лише на наведенні/фокусі */
+a.nazva, .spysok .nazva a{ color:var(--tilo); text-decoration:underline; text-decoration-color:var(--rule, #d9dde3); text-decoration-thickness:1px; text-underline-offset:2px }
+a.nazva:hover, a.nazva:focus-visible, .spysok .nazva a:hover, .spysok .nazva a:focus-visible{ color:var(--akcent-tekst, var(--akcent)); text-decoration-color:currentColor }
+/* Сума в реєстрі — завжди одним рядком (діапазон «€100 000 – 750 000» не розривати) */
+td.suma{ white-space:nowrap }
 .spysok .meta{ grid-column:2 / -1; color:var(--prygl); font-size:var(--kegl-dribnyi) }
 .porozhno{ color:var(--prygl); padding:var(--sp3) 0 }
 
@@ -194,3 +199,60 @@ html [hidden] { display: none !important }
 }
 .avtorstvo{margin:32px auto 8px;font-size:12px;line-height:1.5;color:var(--prygl,#6b7280);text-align:center}
 .avtorstvo a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   КРАФТ-OVERRIDES (підйом вітрини, 2026-12-28) — ЛИШЕ ВИГЛЯД.
+   hairline-межі · багатошарова глибина (тінь+ребро) · текстура-бекдроп (base.html)
+   · дисципліновані стани · ієрархія «Сьогодні». Токени, статусні кольори,
+   межі КЕРУВАНЬ (--mezha-kontrol: тримають контраст WCAG 1.4.11) й поведінку — НЕ чіпає.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* B — hairline: суцільний #ccc → напівпрозора грань. Лише не-керування. */
+.panel,
+.profil-panel.panel,
+.kpi > div,
+.tab-obh,
+.gejt,
+.pf-kartka,
+.zn-kartka,
+.kk-doshka [data-kolonka],
+.kk-doshka [data-kartka]{
+  border-color:color-mix(in oklch, var(--mezha) 55%, transparent);
+}
+.spysok > li,
+.zbih{
+  border-block-start-color:color-mix(in oklch, var(--mezha) 62%, transparent);
+}
+
+/* D — калібрована глибина: поле(текстура) → панель(tin-1+ребро) → спливне(tin-2). */
+.panel{ box-shadow:var(--tin-1), inset 0 1px 0 var(--mezha-svitla) }
+.profil-panel.panel,
+.napryamy-vybir[open] > .chekbox-sitka{ box-shadow:var(--tin-2), inset 0 1px 0 var(--mezha-svitla) }
+
+/* E — дисципліновані стани (фокус-кільце лишаємо браузерне/бібліотечне). */
+.spysok > li{ transition:background var(--t-fast,90ms) var(--ease,ease) }
+.spysok > li:hover{ background:color-mix(in oklch, var(--akcent) 5%, transparent) }
+.kk-doshka [data-kartka]{
+  transition:border-color var(--t-fast,90ms) var(--ease,ease),
+             box-shadow var(--t,180ms) var(--ease,ease),
+             transform var(--t,180ms) var(--ease,ease);
+}
+.kk-doshka [data-kartka]:hover{
+  border-color:color-mix(in oklch, var(--akcent) 45%, transparent);
+  box-shadow:var(--tin-2), inset 0 1px 0 var(--mezha-svitla);
+  transform:translateY(-1px);
+}
+
+/* C — ієрархія «Сьогодні»: головний блок «звідки почати» піднятий і акцентований,
+   фільтр-форма приглушена, критичний KPI в акцентній рамці. Лише вага, не порядок. */
+.panel.holovne{
+  box-shadow:var(--tin-2), inset 0 1px 0 var(--mezha-svitla);
+  border-color:color-mix(in oklch, var(--akcent) 45%, transparent);
+}
+.panel.holovne > h2{ color:var(--akcent-tekst, var(--akcent)) }
+form.napryamy{ background:var(--tlo-2); box-shadow:none }
+.kpi > div.kpi-holovne{
+  border-color:color-mix(in oklch, var(--akcent) 45%, transparent);
+  box-shadow:var(--tin-1), inset 0 1px 0 var(--mezha-svitla);
+}
+.kpi > div.kpi-holovne b{ color:var(--akcent-tekst, var(--akcent)) }

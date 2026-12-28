@@ -28,7 +28,7 @@
   <tr class="k-ryad"><td class="s-86abdab"><b>{{ o.deadline.strftime('%d.%m.%Y') if o.deadline else S.STATUS.get(o.status, o.status) }}</b><div class="dribno">{{ o.deadline|dniv if o.deadline }}</div></td>
     <td><a href="/reyestr/{{ o.id }}"><b>{{ o.title }}</b></a><div class="dribno">{{ o.source_org or _('грантодавець: немає даних') }} · {{ S.KINDS.get(o.kind, o.kind) }}</div></td>
     <td><div class="tegy">{% for k, n in o.tags|tegy %}<span class="teg">{{ n }}</span>{% else %}<span class="teg siryi">—</span>{% endfor %}</div></td>
-    <td>{{ o.amount or _('немає даних') }}</td>
+    <td class="suma">{{ o.amount or _('немає даних') }}</td>
     <td><span class="teg {{ '' if o.reliability == 'confirmed' else ('uvaha' if o.reliability == 'plausible' else 'krytych') }}">{{ S.RELIABILITY.get(o.reliability, o.reliability) }}</span></td></tr>
   {% endfor %}</tbody></table></div>
 <div class="storinky">

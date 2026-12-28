@@ -18,14 +18,15 @@ router = APIRouter()
 @router.get("/")
 def syogodni(request: Request, user: User = Depends(current_user), s: Session = Depends(get_session)):
     sohodni = utcnow().date()
-    # дедлайни програм, з якими ми вже працюємо (заявки) або які є у збігах
+    # програми, з якими ми вже працюємо (заявки) — для мітки «у роботі» в рядку дедлайна
     v_roboti = {a.opportunity_id for a in s.exec(select(Application).where(Application.arkhiv == False))}  # noqa: E712
-    zi_zbihiv = {m.opportunity_id for m in s.exec(select(Match).where(Match.stan != "vidkhyleno"))}
     dedlainy = list(s.exec(select(Opportunity).where(
         Opportunity.active == True, Opportunity.deadline != None,  # noqa: E711,E712
         Opportunity.deadline >= sohodni, Opportunity.deadline <= sohodni + timedelta(days=14)
     ).order_by(Opportunity.deadline)))
-    dedlainy = sorted(dedlainy, key=lambda o: (o.id not in v_roboti, o.id not in zi_zbihiv, o.deadline))[:12]
+    # Список «Дедлайни на 14 днів» — хронологічний: найближчий згори. Статус «у роботі»
+    # показуємо міткою в рядку, але він не підіймає пізніший дедлайн над ближчий.
+    dedlainy = sorted(dedlainy, key=lambda o: o.deadline)[:12]
     novi = list(s.exec(select(Match, Potreba, Opportunity).join(Potreba, Match.potreba_id == Potreba.id)
                        .join(Opportunity, Match.opportunity_id == Opportunity.id)
                        .where(Match.stan == "novyi", Match.score >= 0.5, Opportunity.active == True)  # noqa: E712

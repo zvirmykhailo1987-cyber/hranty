@@ -17,6 +17,12 @@ from .deps import current_user, redirect, render, require_cap
 
 router = APIRouter()
 VERDYKTY = ("подаватися", "уточнити", "не подаватися")
+# Stable machine keys for the verdict buttons: the stored value stays Ukrainian (gates, seed and
+# other screens compare to it), but the form transmits a Latin key so Jinja's `finalize` i18n hook
+# cannot rewrite the button's `value=` when the UI is English. The route accepts either form.
+VERDYKT_KEYS = {"подаватися": "apply", "уточнити": "clarify", "не подаватися": "not-apply"}
+VERDYKT_PARY = [(VERDYKT_KEYS[v], v) for v in VERDYKTY]       # (machine key, Ukrainian label)
+_VERDYKT_Z_KLYUCHA = {k: v for v, k in VERDYKT_KEYS.items()}  # machine key → stored Ukrainian value
 
 
 @router.get("/reyestr")
@@ -62,7 +68,7 @@ def mozhlyvist(oid: int, request: Request, user: User = Depends(current_user), s
     fayly = sorted(s.exec(select(ProgramFile).where(ProgramFile.opportunity_id == oid)),
                    key=lambda f: (f.nazva.startswith("Сторінка програми"), poryadok.get(f.vyd, 9), f.nazva))
     return render(request, "mozhlyvist.html", user=user, o=o, funder=funder, zbihy=zbihy, zayavky=zayavky,
-                  fayly=[_kartka_faylu(f) for f in fayly], verdykty=VERDYKTY)
+                  fayly=[_kartka_faylu(f) for f in fayly], verdykty=VERDYKT_PARY)
 
 
 def _kartka_faylu(f: ProgramFile) -> dict:
@@ -102,10 +108,13 @@ def verdykt(oid: int, verdykt: str = Form(...), prymitka: str = Form(""),
             user: User = Depends(require_cap(CAP_DATA)), s: Session = Depends(get_session)):
     """Вердикт скринінгу вручну (агент пише той самий вердикт автоматично)."""
     o = s.get(Opportunity, oid)
-    if not o or verdykt not in VERDYKTY:
+    # Accept the Latin machine key (what the buttons now send in any language) or the raw
+    # Ukrainian value (direct API calls, legacy); store the canonical Ukrainian value.
+    kanon = verdykt if verdykt in VERDYKTY else _VERDYKT_Z_KLYUCHA.get(verdykt)
+    if not o or kanon is None:
         raise HTTPException(400)
-    o.verdykt = verdykt
+    o.verdykt = kanon
     if prymitka.strip():
         o.notes = (o.notes + f"\n[{utcnow():%d.%m.%Y} {user.name}] скринінг: {prymitka.strip()}").strip()
-    s.add(o); audit.log(s, user.name, "opportunity.verdict", entity="opportunity", entity_id=oid, detail=verdykt); s.commit()
+    s.add(o); audit.log(s, user.name, "opportunity.verdict", entity="opportunity", entity_id=oid, detail=kanon); s.commit()
     return redirect(f"/reyestr/{oid}")

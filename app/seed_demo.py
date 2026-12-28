@@ -214,9 +214,14 @@ def seed(s: Session) -> dict:
         s.refresh(a)
         made["applications"] += 1
         _documents(s, a, users, approved=st in ("podacha", "rezultat"))
-        s.add(Task(title="Check the budget against the programme ceiling", application_id=a.id,
-                   potreba_id=p.id, assignee_id=users["halyna"].id, due=today + timedelta(days=2 + i),
-                   dzherelo="ручна", created_by=users["bohdan"].name))
+        # Перевірка бюджету під стелю — передподачна робота: ставимо лише на ранніх стадіях
+        # (не на поданих/завершених) і підписуємо назвою конкретної програми, щоб у списку
+        # задач не було стіни однакових рядків.
+        if st in ("ideya", "skryninh", "dokumenty"):
+            s.add(Task(title=f"Check the budget against the ceiling for «{o.title}»",
+                       application_id=a.id, potreba_id=p.id, assignee_id=users["halyna"].id,
+                       due=today + timedelta(days=2 + i),
+                       dzherelo="ручна", created_by=users["bohdan"].name))
     s.commit()
 
     for o in s.exec(select(Opportunity)).all()[:4]:

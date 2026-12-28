@@ -4,7 +4,7 @@
 {% block telo %}
 <div>
   <h1 class="zah">{{ o.title }}</h1>
-  <p class="pidzah">{{ o.source_org or _('грантодавець: немає даних') }}{% if funder %} · <b>{{ funder.name }}</b>{% endif %} · {{ S.KINDS.get(o.kind, o.kind) }} ·
+  <p class="pidzah">{% if funder %}<b>{{ funder.name }}</b>{% if o.source_org and o.source_org != funder.name %} · {{ o.source_org }}{% endif %}{% else %}{{ o.source_org or _('грантодавець: немає даних') }}{% endif %} · {{ S.KINDS.get(o.kind, o.kind) }} ·
     <span class="teg {{ '' if o.reliability == 'confirmed' else 'uvaha' }}">{{ S.RELIABILITY.get(o.reliability, o.reliability) }}</span>
     {% if o.verdykt %} {{ _("· скринінг:") }} <b>{{ o.verdykt }}</b>{% endif %}</p>
 </div>
@@ -58,7 +58,7 @@
       <h2>{{ ik('i-zatverdzhennya') }} {{ _("Скринінг: подаватися?") }}</h2>
       <p class="dribno">{{ _("Вердикт потрібен, щоб заявка пройшла зі «Скринінгу» в «Документи». Під конкретний запит вердикт ставиться в заявці (проробка з джерелами).") }}</p>
       <input class="k-pole" name="prymitka" placeholder="{{ _('Чому (коротко)') }}">
-      <div class="ryad-diy">{% for v in verdykty %}<button class="k-btn shchilna {{ 'holovna' if o.verdykt == v }}" name="verdykt" value="{{ v }}">{{ v }}</button>{% endfor %}</div>
+      <div class="ryad-diy">{% for key, label in verdykty %}<button class="k-btn shchilna {{ 'holovna' if o.verdykt == label }}" name="verdykt" value="{{ key }}">{{ label }}</button>{% endfor %}</div>
     </form>
     <form method="post" action="/reyestr/{{ o.id }}/klasyfikatsiya" class="panel"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
       <h2>{{ _("Класифікація") }} {% if o.tags_avto %}<span class="roztyah">{{ _("визначено автоматично") }}</span>{% endif %}</h2>

@@ -9,6 +9,7 @@
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 {% for f in ["a-robocha", "yadro", "komponenty-base", "komponenty-keruvannya", "komponenty-forma", "komponenty-dani", "komponenty-shar", "komponenty-karkas"] %}
 <link rel="stylesheet" href="/static/bib/{{ f }}.css">{% endfor %}
+<link rel="stylesheet" href="/static/bib/tekstury.css">
 <link rel="stylesheet" href="/static/app.css">
 <link rel="stylesheet" href="/static/inline.css">
 <script src="/static/js/rannii.js"></script>
@@ -49,14 +50,14 @@
       </details>
     </span>
   </header>
-  <main class="kk-telo" data-state="ready">
+  <main class="kk-telo tex-zerno-tema" data-state="ready">
     {% if demo %}<p class="k-banner demo-smuha" role="note">{{ _("Демо-версія: усі дані вигадані й скидаються щоночі о 04:00 (CET).") }}</p>{% endif %}
     {% block telo %}{% endblock %}
     <p class="avtorstvo">© 2026 Mykhailo Zvir · <a href="https://github.com/zvirmykhailo1987-cyber/hranty/blob/main/LICENSE" rel="license">MIT License</a></p>
   </main>
 </div>
 {% else %}
-<div class="gost-stoyka">
+<div class="gost-stoyka tex-zerno-tema">
 {% block bez_vkhodu %}{% endblock %}
 <p class="avtorstvo">© 2026 Mykhailo Zvir · <a href="https://github.com/zvirmykhailo1987-cyber/hranty/blob/main/LICENSE" rel="license">MIT License</a></p>
 </div>

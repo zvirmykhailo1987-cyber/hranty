@@ -150,6 +150,29 @@ def test_verdict_must_be_a_known_value(s, marko):
     assert marko.get("/reyestr/999999").status_code == 404
 
 
+def test_verdict_buttons_round_trip_in_both_languages(s, marko):
+    """Regression for the English-UI blocker: the i18n `finalize` hook rewrote the button's
+    `value=` when the interface was English, so the POST carried a translated string the route
+    rejected with 400 and the application was stuck on Screening forever. Whatever a rendered
+    verdict button carries as its value MUST post back and set the verdict — in both languages."""
+    import re
+    ochikuvani = {"подаватися", "уточнити", "не подаватися"}
+    for lang in ("en", "uk"):
+        o = _opp(s)
+        marko.cookies.set("lang", lang)
+        html = marko.get(f"/reyestr/{o.id}").text
+        znachennya = re.findall(r'name="verdykt" value="([^"]+)"', html)
+        assert len(znachennya) == 3, f"{lang}: очікувалось 3 кнопки вердикту, отримано {znachennya}"
+        zberezheni = set()
+        for v in znachennya:
+            r = marko.post(f"/reyestr/{o.id}/verdykt", data={"verdykt": v}, follow_redirects=False)
+            assert r.status_code == 303, f"{lang}: value {v!r} відхилено зі статусом {r.status_code}"
+            s.refresh(o)
+            zberezheni.add(o.verdykt)
+        assert zberezheni == ochikuvani, f"{lang}: збережені вердикти {zberezheni}"
+    marko.cookies.delete("lang")
+
+
 # ── programme library ────────────────────────────────────────────────────────
 
 def test_library_upload_dedup_search_and_download(s, marko):

@@ -5,40 +5,12 @@
 <div class="kpi">
   <div><b>{{ kpi.zapyty }}</b><span>{{ _("активних запитів клієнтів") }}</span></div>
   <div><b>{{ kpi.zayavky }}</b><span>{{ _("заявок у роботі") }}</span></div>
-  <div><b>{{ kpi.dedlainy14 }}</b><span>{{ _("дедлайнів за 14 днів") }}</span></div>
+  <div class="kpi-holovne"><b>{{ kpi.dedlainy14 }}</b><span>{{ _("дедлайнів за 14 днів") }}</span></div>
   <div><b>{{ kpi.mozhlyvosti }}</b><span>{{ _("чинних можливостей у реєстрі") }}</span></div>
 </div>
 
-<form method="get" action="/reyestr" class="panel napryamy s-2f559a5">
-  <h2>{{ ik('i-filtr') }} {{ _("Класифікація грантів") }} <span class="roztyah">{{ _("позначте напрями — покажемо чинні програми") }}</span></h2>
-  <div class="chekbox-sitka">{% for k, v in S.TEGY_NAZVY.items() %}<label><input type="checkbox" class="k-praporets" name="teg" value="{{ k }}"> {{ v }} <span class="skilky">{{ za_napryamom[k] }}</span></label>{% endfor %}</div>
-  <div class="ryad-diy"><button class="k-btn holovna">{{ ik('i-filtr') }} {{ _("Показати гранти") }}</button><a class="k-btn tykha" href="/reyestr">{{ _("увесь реєстр") }}</a></div>
-</form>
-
-<div class="sitka-2 s-d4ce0c2">
-  <section class="panel" id="zminy">
-    <h2>{{ ik('i-uvaha') }} {{ _("Що змінилось за тиждень") }}
-      <span class="roztyah">{% if obsl %}{{ _("портал оновився сам") }} {{ obsl.created_at|data }}{% endif %}</span></h2>
-    {% if zminy %}<ul class="spysok">{% for z in zminy %}
-      <li><span class="teg {{ 'krytych' if z.vazhlyvist >= 3 else ('uvaha' if z.vazhlyvist == 2 else 'siryi') }}">{{ {'nova_mozhlyvist': _('нове'), 'novyi_zbih': _('під проєкт'), 'dedlain_zmineno': _('дедлайн'), 'zakryvayetsya': _('закривається'), 'prohrama_zakryta': _('закрито'), 'nove_znannya': _('знання')}.get(z.typ, z.typ) }}</span>
-        {% if z.znannya_slug %}<a class="nazva" href="/znannya/{{ z.znannya_slug }}">{{ z.tekst }}</a>
-        {% elif z.potreba_id and z.opportunity_id %}<a class="nazva" href="/potreby/{{ z.potreba_id }}">{{ z.tekst }}</a>
-        {% elif z.opportunity_id %}<a class="nazva" href="/reyestr/{{ z.opportunity_id }}">{{ z.tekst }}</a>
-        {% else %}<span class="nazva">{{ z.tekst }}</span>{% endif %}
-        <span class="meta">{{ z.created_at|data }}</span></li>{% endfor %}</ul>
-    {% else %}<p class="porozhno">{{ _("За тиждень змін ще немає — вони зʼявляться після щоденного оновлення.") }}</p>{% endif %}
-  </section>
-  <section class="panel">
-    <h2>{{ ik('i-dovidnyk') }} {{ _("Нове в знаннях") }} <a class="roztyah" href="/znannya">{{ _("усі знання") }}</a></h2>
-    {% if znannya %}<ul class="spysok">{% for z in znannya %}
-      <li><span class="data">{{ z.data.strftime('%d.%m') if z.data else '' }}</span><a class="nazva" href="/znannya/{{ z.slug }}">{{ z.title }}</a>
-        <span class="meta">{{ {'stattya': _('стаття'), 'bryf': _('бриф'), 'stattya_kanalu': _('стаття каналу')}.get(z.typ, z.typ) }}</span></li>{% endfor %}</ul>
-    {% else %}<p class="porozhno">{{ _("Знань ще немає.") }}</p>{% endif %}
-  </section>
-</div>
-
 <div class="sitka-2">
-  <section class="panel">
+  <section class="panel holovne">
     <h2>{{ ik('i-uvaha') }} {{ _("Дедлайни на 14 днів") }} <a class="roztyah" href="/reyestr">{{ _("увесь реєстр") }}</a></h2>
     {% if dedlainy %}
     <ul class="spysok">
@@ -65,6 +37,34 @@
       {% endfor %}
     </ul>
     {% else %}<p class="porozhno">{{ _("Відкритих задач немає.") }}</p>{% endif %}
+  </section>
+</div>
+
+<form method="get" action="/reyestr" class="panel napryamy s-2f559a5">
+  <h2>{{ ik('i-filtr') }} {{ _("Класифікація грантів") }} <span class="roztyah">{{ _("позначте напрями — покажемо чинні програми") }}</span></h2>
+  <div class="chekbox-sitka">{% for k, v in S.TEGY_NAZVY.items() %}<label><input type="checkbox" class="k-praporets" name="teg" value="{{ k }}"> {{ v }} <span class="skilky">{{ za_napryamom[k] }}</span></label>{% endfor %}</div>
+  <div class="ryad-diy"><button class="k-btn">{{ ik('i-filtr') }} {{ _("Показати гранти") }}</button><a class="k-btn tykha" href="/reyestr">{{ _("увесь реєстр") }}</a></div>
+</form>
+
+<div class="sitka-2 s-d4ce0c2">
+  <section class="panel" id="zminy">
+    <h2>{{ ik('i-uvaha') }} {{ _("Що змінилось за тиждень") }}
+      <span class="roztyah">{% if obsl %}{{ _("портал оновився сам") }} {{ obsl.created_at|data }}{% endif %}</span></h2>
+    {% if zminy %}<ul class="spysok">{% for z in zminy %}
+      <li><span class="teg {{ 'krytych' if z.vazhlyvist >= 3 else ('uvaha' if z.vazhlyvist == 2 else 'siryi') }}">{{ {'nova_mozhlyvist': _('нове'), 'novyi_zbih': _('під проєкт'), 'dedlain_zmineno': _('дедлайн'), 'zakryvayetsya': _('закривається'), 'prohrama_zakryta': _('закрито'), 'nove_znannya': _('знання')}.get(z.typ, z.typ) }}</span>
+        {% if z.znannya_slug %}<a class="nazva" href="/znannya/{{ z.znannya_slug }}">{{ z.tekst }}</a>
+        {% elif z.potreba_id and z.opportunity_id %}<a class="nazva" href="/potreby/{{ z.potreba_id }}">{{ z.tekst }}</a>
+        {% elif z.opportunity_id %}<a class="nazva" href="/reyestr/{{ z.opportunity_id }}">{{ z.tekst }}</a>
+        {% else %}<span class="nazva">{{ z.tekst }}</span>{% endif %}
+        <span class="meta">{{ z.created_at|data }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="porozhno">{{ _("За тиждень змін ще немає — вони зʼявляться після щоденного оновлення.") }}</p>{% endif %}
+  </section>
+  <section class="panel">
+    <h2>{{ ik('i-dovidnyk') }} {{ _("Нове в знаннях") }} <a class="roztyah" href="/znannya">{{ _("усі знання") }}</a></h2>
+    {% if znannya %}<ul class="spysok">{% for z in znannya %}
+      <li><span class="data">{{ z.data.strftime('%d.%m') if z.data else '' }}</span><a class="nazva" href="/znannya/{{ z.slug }}">{{ z.title }}</a>
+        <span class="meta">{{ {'stattya': _('стаття'), 'bryf': _('бриф'), 'stattya_kanalu': _('стаття каналу')}.get(z.typ, z.typ) }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="porozhno">{{ _("Знань ще немає.") }}</p>{% endif %}
   </section>
 </div>
 
