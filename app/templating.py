@@ -80,5 +80,22 @@ def _bezpechni_posylannya(html: str) -> str:
 templates.env.filters.update(data=f_data, dniv=f_dniv, hroshi=f_hroshi, bal=f_bal, tegy=f_tegy, md=f_md)
 templates.env.filters["t"] = i18n.translate
 templates.env.finalize = i18n.finalize
+def _asset_version() -> str:
+    """Content hash of static CSS/JS → `?v=` on every static link.
+
+    Keyed by file bytes, not mtime: the URL changes exactly when the content
+    does, so a returning visitor never keeps a stale stylesheet or script,
+    yet an unchanged file keeps its URL across rebuilds. Hashes the whole
+    static tree (bib/, js/, …), because a stamp tied to one file lets an edit
+    to another ship under the old URL."""
+    import hashlib
+    h = hashlib.sha256()
+    for f in sorted((config.BASE_DIR / "static").rglob("*")):
+        if f.is_file() and f.suffix in (".css", ".js"):
+            h.update(f.read_bytes())
+    return h.hexdigest()[:12]
+
+
 templates.env.globals.update(ik=ik, S=slovnyky, ENV=config.ENV, sohodni=lambda: utcnow().date(), date=date,
-                             _=i18n.translate, LANGS=i18n.LANGS, js_i18n=i18n.js_catalog)
+                             _=i18n.translate, LANGS=i18n.LANGS, js_i18n=i18n.js_catalog,
+                             asset_v=_asset_version())

@@ -469,6 +469,10 @@ def install(app: FastAPI, cfg: KitConfig) -> None:
         h.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()")
         h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         h.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+        # Static assets carry a content-hash `?v=`, so a one-year immutable cache
+        # is safe: when a file changes its URL changes, and the browser refetches.
+        if request.url.path.startswith("/static/"):
+            h["Cache-Control"] = "public, max-age=31536000, immutable"
         if cfg.secure_cookies:
             h.setdefault("Strict-Transport-Security", "max-age=63072000; includeSubDomains")
         if fresh:

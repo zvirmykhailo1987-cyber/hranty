@@ -8,13 +8,13 @@
 <title>{% block title %}{{ _("Гранти під запит") }}{% endblock %}</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 {% for f in ["a-robocha", "yadro", "komponenty-base", "komponenty-keruvannya", "komponenty-forma", "komponenty-dani", "komponenty-shar", "komponenty-karkas"] %}
-<link rel="stylesheet" href="/static/bib/{{ f }}.css">{% endfor %}
-<link rel="stylesheet" href="/static/bib/tekstury.css">
-<link rel="stylesheet" href="/static/app.css">
-<link rel="stylesheet" href="/static/inline.css">
-<script src="/static/js/rannii.js"></script>
+<link rel="stylesheet" href="/static/bib/{{ f }}.css?v={{ asset_v }}">{% endfor %}
+<link rel="stylesheet" href="/static/bib/tekstury.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/app.css?v={{ asset_v }}">
+<link rel="stylesheet" href="/static/inline.css?v={{ asset_v }}">
+<script src="/static/js/rannii.js?v={{ asset_v }}"></script>
 <script type="application/json" id="i18n-js">{{ js_i18n()|tojson }}</script>
-<script src="/static/js/app.js" defer></script>
+<script src="/static/js/app.js?v={{ asset_v }}" defer></script>
 </head>
 <body>
 {% if user %}
